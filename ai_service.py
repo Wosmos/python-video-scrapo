@@ -30,7 +30,7 @@ def call_deepseek(messages: list, max_tokens: int = 2000) -> str:
         response.raise_for_status()
         data = response.json()
         return data["choices"][0]["message"]["content"]
-    except Exception as e:
+    except Exception:
         return None
 
 
@@ -55,7 +55,7 @@ def call_qwen(messages: list, max_tokens: int = 2000) -> str:
         response.raise_for_status()
         data = response.json()
         return data["choices"][0]["message"]["content"]
-    except Exception as e:
+    except Exception:
         return None
 
 
@@ -119,20 +119,61 @@ Video Content:
         }
 
 
-def chat_with_context(video_info: dict, chat_history: list, user_message: str) -> str:
+def format_timestamp_for_youtube(seconds: float) -> str:
+    hours, remainder = divmod(int(seconds), 3600)
+    minutes, secs = divmod(remainder, 60)
+    if hours:
+        return f"{hours}:{minutes:02d}:{secs:02d}"
+    return f"{minutes}:{secs:02d}"
+
+
+def find_timestamp_for_topic(topic: str, transcript_with_timestamps: list) -> dict:
+    if not transcript_with_timestamps:
+        return None
+    
+    topic_lower = topic.lower()
+    topic_words = topic_lower.split()
+    
+    for entry in transcript_with_timestamps:
+        text_lower = entry["text"].lower()
+        if any(word in text_lower for word in topic_words if len(word) > 3):
+            return {
+                "timestamp": format_timestamp_for_youtube(entry["start"]),
+                "seconds": entry["start"],
+                "text": entry["text"]
+            }
+    return None
+
+
+def chat_with_context(video_info: dict, chat_history: list, user_message: str, include_timestamps: bool = True) -> str:
+    transcript_with_ts = video_info.get("transcript_with_timestamps", [])
+    
+    timestamp_context = ""
+    if include_timestamps and transcript_with_ts:
+        sample_timestamps = []
+        step = max(1, len(transcript_with_ts) // 10)
+        for i in range(0, min(len(transcript_with_ts), 10), 1):
+            idx = i * step
+            if idx < len(transcript_with_ts):
+                entry = transcript_with_ts[idx]
+                ts = format_timestamp_for_youtube(entry["start"])
+                sample_timestamps.append(f"[{ts}] {entry['text'][:100]}")
+        timestamp_context = "\n\nTimestamped excerpts:\n" + "\n".join(sample_timestamps[:10])
+    
     context = f"""You are a helpful assistant discussing a video. Here's the video information:
 
 Title: {video_info.get('title', 'Unknown')}
 Channel: {video_info.get('channel_name', 'Unknown')}
 Duration: {video_info.get('duration', 'Unknown')}
+Platform: {video_info.get('platform', 'Unknown')}
 
 Summary: {video_info.get('summary', 'No summary available')[:2000]}
 
 Topics: {', '.join(video_info.get('topics', []))}
 
-Transcript excerpt: {video_info.get('transcript', '')[:4000]}
+Transcript excerpt: {video_info.get('transcript', '')[:4000]}{timestamp_context}
 
-Answer questions about this video content helpfully and accurately. If the user asks about something not covered in the video, let them know."""
+Answer questions about this video content helpfully and accurately. When relevant, reference specific timestamps using the format [MM:SS] or [HH:MM:SS]. If the user asks about something not covered in the video, let them know."""
 
     messages = [{"role": "system", "content": context}]
     

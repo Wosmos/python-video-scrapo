@@ -16,5 +16,5 @@ def get_db():
         db.close()
 
 def init_db():
-    from models import Video, ChatSession, ChatMessage
+    from models import Video, ChatSession, ChatMessage, User
     Base.metadata.create_all(bind=engine)
