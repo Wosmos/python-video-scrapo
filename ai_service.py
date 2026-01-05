@@ -1,6 +1,9 @@
 import os
 import requests
 import json
+from dotenv import load_dotenv
+
+load_dotenv()
 
 DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "")
 QWEN_API_KEY = os.environ.get("QWEN_API_KEY", "")

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Content Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>📚 Video History</h2>
+            </div>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="🔍 Search videos...">
+            </div>
+            <div class="filter-box">
+                <select id="platformFilter">
+                    <option value="all">All Platforms</option>
+                    <option value="youtube">YouTube</option>
+                    <option value="tiktok">TikTok</option>
+                    <option value="twitter">Twitter/X</option>
+                    <option value="instagram">Instagram</option>
+                </select>
+            </div>
+            <div class="history-list" id="historyList">
+                <div class="empty-state">
+                    <p>No videos analyzed yet.</p>
+                    <p>Enter a URL to get started!</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="app-header">
+                <h1>🎬 Video Content Analyzer</h1>
+                <p>Analyze videos with AI-powered summaries and interactive chat</p>
+            </header>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="single">📹 Single Video</button>
+                <button class="tab-btn" data-tab="batch">📦 Batch Processing</button>
+            </div>
+
+            <!-- Single Video Tab -->
+            <div class="tab-content active" id="single-tab">
+                <div class="content-grid">
+                    <!-- Left Column - Input & Info -->
+                    <div class="left-column">
+                        <div class="card">
+                            <h3>📹 Video Input</h3>
+                            <div class="input-group">
+                                <input type="text" id="videoUrl" placeholder="https://www.youtube.com/watch?v=...">
+                                <button id="analyzeBtn" class="btn-primary">🔍 Analyze Video</button>
+                            </div>
+                            <p class="hint">Supports YouTube, TikTok, Twitter/X, and Instagram</p>
+                        </div>
+
+                        <!-- Video Info (hidden initially) -->
+                        <div class="card video-info-card" id="videoInfoCard" style="display: none;">
+                            <div class="video-thumbnail">
+                                <img id="videoThumbnail" src="" alt="Video thumbnail">
+                            </div>
+                            <h3 id="videoTitle">Video Title</h3>
+                            <div class="video-meta">
+                                <span id="channelName">👤 Channel</span>
+                                <span id="videoDuration">⏱️ Duration</span>
+                            </div>
+                            <span class="platform-badge" id="platformBadge">YOUTUBE</span>
+                            
+                            <div class="divider"></div>
+                            
+                            <h4>🏷️ Topics</h4>
+                            <div class="topics-container" id="topicsContainer"></div>
+                            
+                            <div class="divider"></div>
+                            
+                            <h4>📝 Summary</h4>
+                            <p id="videoSummary" class="summary-text"></p>
+                            
+                            <details class="transcript-details">
+                                <summary>📜 View Transcript</summary>
+                                <div class="transcript-content" id="transcriptContent"></div>
+                            </details>
+                            
+                            <div class="divider"></div>
+                            
+                            <h4>📥 Export</h4>
+                            <div class="export-buttons">
+                                <button class="btn-secondary" id="exportSummaryBtn">📄 Export Summary</button>
+                                <button class="btn-secondary" id="exportAllBtn">💬 Export All + Chat</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column - Chat -->
+                    <div class="right-column">
+                        <div class="card chat-card">
+                            <h3>💬 Chat about this Video</h3>
+                            <div class="chat-container" id="chatContainer">
+                                <div class="chat-placeholder" id="chatPlaceholder">
+                                    <div class="placeholder-content">
+                                        <h3>👈 Enter a video URL to start</h3>
+                                        <p>Once you analyze a video, you can chat about its content here.</p>
+                                        <p class="hint">Supports YouTube, TikTok, Twitter/X, and Instagram videos</p>
+                                    </div>
+                                </div>
+                                <div class="chat-messages" id="chatMessages"></div>
+                            </div>
+                            <div class="chat-input-container" id="chatInputContainer" style="display: none;">
+                                <input type="text" id="chatInput" placeholder="Ask anything about this video...">
+                                <button id="sendBtn" class="btn-primary">Send</button>
+                            </div>
+                            <div class="chat-actions" id="chatActions" style="display: none;">
+                                <button class="btn-secondary" id="clearChatBtn">🗑️ Clear Chat</button>
+                                <button class="btn-secondary" id="exportChatBtn">💾 Export Chat</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Batch Processing Tab -->
+            <div class="tab-content" id="batch-tab">
+                <div class="card">
+                    <h3>📦 Batch Video Processing</h3>
+                    <p>Analyze multiple videos at once. Enter one URL per line.</p>
+                    <textarea id="batchUrls" placeholder="https://www.youtube.com/watch?v=...
+https://www.youtube.com/watch?v=..."></textarea>
+                    <button id="batchProcessBtn" class="btn-primary">🚀 Process All Videos</button>
+                    
+                    <div class="batch-progress" id="batchProgress" style="display: none;">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <p id="progressText">Processing...</p>
+                    </div>
+                    
+                    <div class="batch-results" id="batchResults"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p id="loadingText">Analyzing video...</p>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
